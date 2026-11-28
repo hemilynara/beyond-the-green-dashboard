@@ -5,14 +5,14 @@
 - OIDC validado na [execução 46102908214](https://github.com/hemilynara/beyond-the-green-dashboard/actions/runs/46102908214): GitHub assumiu `beyond-green-github-deploy` e confirmou a conta `290592125481`.
 - O repositório usa subjects imutáveis. O exemplo de trust foi corrigido com owner ID `109034626` e repository ID `1475111332`. Não substituir pela versão antiga sem IDs.
 - Variável do repositório `TF_STATE_BUCKET` configurada com `beyond-green-tfstate-290592125481-us-east-1`.
-- `aws-plan` e `aws-deploy` aceitam somente a branch `main`, mas não possuem required reviewers.
-- `main` não tem branch protection nem regras efetivas retornadas pela API de rulesets.
+- `aws-plan` e `aws-deploy` aceitam somente `main` e exigem revisão por `hemilynara`, sem bypass administrativo.
+- `main` protegida com PR obrigatório, check `validate`, sem force push/exclusão; ver DEPLOYMENT.md.
 - Não há credenciais AWS locais. O acesso validado existe dentro do runner GitHub, não nesta máquina. Nenhum segredo deve ser enviado ao chat.
 - Bucket criado pelo console, após autorização, com nome `beyond-green-tfstate-290592125481-us-east-1`, SSE-S3, versionamento, ACLs desativadas e os quatro bloqueios públicos. Política de negação de HTTP salva e confirmada. Tags: Project=beyond-green, Environment=demo, ManagedBy=terraform.
 - A role tinha zero políticas de permissões. Após confirmação final do usuário, a política inline `beyond-green-terraform-plan` foi criada e anexada pelo console. A AWS confirmou sucesso e a função passou a exibir uma política de permissões.
 - Os recursos criados pelo console ainda não foram importados no estado Terraform do bootstrap. Não executar apply sobre eles antes de importar e revisar.
 
-## Mudanças preparadas para aprovação
+## Configuração do bootstrap
 
 Root Terraform separado: `infra/bootstrap/`.
 
@@ -43,7 +43,7 @@ O arquivo `infra/bootstrap/plan-policy.json` é o conteúdo exato aplicado pelo 
 - Cognito: leitura de configurações de pools na conta/região, com ID variável. API Gateway: leitura de `/apis`, `/apis/*` e `/tags/*` na região. Esses escopos incluem configurações de outros pools/APIs da região; estreitar para IDs concretos após criação quando possível.
 - `logs:DescribeLogGroups` exige Resource `*`; limitado a `us-east-1`. Não concede leitura do conteúdo dos logs.
 
-A política é de leitura da **aplicação**, mas escreve no estado e no lock. Acesso ao estado é sensível e exige proteção dos workflows. Políticas já anexadas à role podem ampliar essas permissões: revisar todas antes de anexar esta. Esta proposta não remove permissões existentes e não é uma permissions boundary. Após autorização explícita, a política de escrita `deploy-policy.json` também foi anexada. O job plan agora usa uma session policy STS para limitar essa sessão a leitura da aplicação e acesso ao estado, mesmo compartilhando a role de deploy.
+A política de plan é de leitura da **aplicação**, mas escreve no estado e no lock. Acesso ao estado é sensível e exige proteção dos workflows. Políticas já anexadas à role podem ampliar essas permissões: revisar todas antes de anexar esta. Esta proposta não remove permissões existentes e não é uma permissions boundary. Após autorização explícita, a política de escrita `deploy-policy.json` também foi anexada. O job plan agora usa uma session policy STS para limitar essa sessão a leitura da aplicação e acesso ao estado, mesmo compartilhando a role de deploy.
 
 Fontes: [backend S3 do Terraform](https://developer.hashicorp.com/terraform/language/backend/s3), [TLS no S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryptionInTransit.html), [permissões CloudWatch Logs](https://docs.aws.amazon.com/service-authorization/latest/reference/list_logs.html), [subjects OIDC GitHub](https://docs.github.com/en/actions/reference/security/oidc).
 
@@ -124,7 +124,7 @@ Import escreve no estado local; não faz apply dos recursos. Revisar eventuais d
 
 ## Validação nesta etapa
 
-33 testes Python aprovados (7 novos cobrindo limites da política, prefixos, regiões e trust imutável). Terraform validate/fmt e testes com provider AWS simulado aprovados para os dois roots. Bootstrap: um cenário com 6 assertions; aplicação: um cenário com 7 assertions. Nenhum apply/destroy foi executado. O bucket foi criado pelo console com autorização. O editor de política IAM não apresentou erros, avisos ou sugestões após carregar o JSON; a tela de resumo mostrou um aviso genérico sobre combinações sem efeito de ações/recursos/condições, ainda sem confirmação de permissões efetivas. A criação da política foi confirmada pela AWS; suas permissões efetivas ainda precisam ser exercitadas pelo plan. O plan AWS ainda depende da variável de bucket, publicação e autenticação adequadas.
+33 testes Python aprovados (7 novos cobrindo limites da política, prefixos, regiões e trust imutável). Terraform validate/fmt e testes com provider AWS simulado aprovados para os dois roots. Bootstrap: um cenário com 6 assertions; aplicação: um cenário com 7 assertions. Nenhum apply/destroy foi executado. O bucket foi criado pelo console com autorização. O editor de política IAM não apresentou erros, avisos ou sugestões após carregar o JSON; a tela de resumo mostrou um aviso genérico sobre combinações sem efeito de ações/recursos/condições, ainda sem confirmação de permissões efetivas. As políticas foram exercitadas pelo plan e pelo deploy reais. A aplicação foi provisionada e o smoke test passou; veja DEPLOYMENT.md.
 
 ## Estimativa de custo do bootstrap
 

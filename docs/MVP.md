@@ -2,7 +2,7 @@
 
 ## Estado inicial e escopo
 
-Repositório inspecionado: `hemilynara/beyond-the-green-dashboard`, branch `main`, commit inicial `553bb44`. Existia apenas `README.md`; seu conteúdo foi preservado integralmente. A implementação inicial foi adicionada localmente. Depois, somente o workflow OIDC foi publicado e testado com sucesso; a aplicação ainda não foi provisionada. Veja `BOOTSTRAP.md` para o estado atual e a preparação do bucket.
+Repositório inspecionado: `hemilynara/beyond-the-green-dashboard`, branch `main`, commit inicial `553bb44`. Existia apenas `README.md`; seu conteúdo foi preservado integralmente. A implementação foi publicada e provisionada em 28/11/2026. O deploy e os testes reais passaram. Veja `DEPLOYMENT.md` para os endpoints e evidências, `COSTS.md` para custos e `BOOTSTRAP.md` para o backend.
 
 ```text
 app/                         common.py, customers.py, reports.py

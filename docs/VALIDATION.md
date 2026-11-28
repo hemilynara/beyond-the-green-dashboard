@@ -1,3 +1,14 @@
+# Validação real concluída em 28/11/2026
+
+- Deploy: https://github.com/hemilynara/beyond-the-green-dashboard/actions/runs/46105515145 — sucesso.
+- 37 testes Python passaram no runner Python 3.12; Terraform validate e planos com mocks também passaram.
+- 12 verificações reais de integração passaram: JWT obrigatório, ID token rejeitado, isolamento e consulta de cliente para ambos os tenants, exportação negada para reader, ausência de grupos negada, tentativa de informar tenant rejeitada, exportação fictícia com contagem 20, correlação na resposta e eventos ALLOW/DENY correlacionados entre serviços.
+- Os 4 usuários de teste foram excluídos ao final; nenhum token ou senha foi gravado em logs, arquivos ou estado.
+- Estado remoto S3 e locking usados pelo deploy; aplicação provisionada em us-east-1 na conta esperada.
+- Detalhes atuais em `DEPLOYMENT.md`. As notas abaixo registram a validação local inicial, anterior ao provisionamento.
+
+---
+
 # Atualização após validação OIDC e preparação do bootstrap
 
 OIDC validado na execução [46102908214](https://github.com/hemilynara/beyond-the-green-dashboard/actions/runs/46102908214). Somente esse workflow foi publicado; não houve provisionamento da aplicação.
