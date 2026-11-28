@@ -52,3 +52,24 @@ run "security_contract" {
     error_message = "Keep explicit throughput limits for the low-cost demo."
   }
 }
+
+run "datadog_secret_and_scope" {
+  command = plan
+  assert {
+    condition     = alltrue([for p in aws_iam_role_policy.datadog_secret : jsondecode(p.policy).Statement[0].Action == ["secretsmanager:GetSecretValue"] && jsondecode(p.policy).Statement[0].Resource == local.datadog_api_key_secret_arn]) && length(aws_iam_role_policy.datadog_secret) == 2
+    error_message = "Only the two runtime roles may read the one Datadog secret."
+  }
+  assert {
+    condition     = alltrue([for f in aws_lambda_function.service : !contains(keys(f.environment[0].variables), "DD_API_KEY") && f.environment[0].variables.DD_SITE == "datadoghq.com" && f.environment[0].variables.DD_TRACE_ENABLED == "false" && f.environment[0].variables.DD_CAPTURE_LAMBDA_PAYLOAD == "false" && length(f.layers) == 1])
+    error_message = "Never store the API key in Terraform; restrict collection to US1 metrics/logs."
+  }
+}
+
+run "datadog_disabled" {
+  command = plan
+  variables { datadog_enabled = false }
+  assert {
+    condition     = length(aws_iam_role_policy.datadog_secret) == 0 && alltrue([for f in aws_lambda_function.service : length(f.layers) == 0 && !contains(keys(f.environment[0].variables), "DD_API_KEY_SECRET_ARN")])
+    error_message = "Disabling Datadog must remove its layer, environment and secret permissions."
+  }
+}
