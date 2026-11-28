@@ -43,7 +43,7 @@ O arquivo `infra/bootstrap/plan-policy.json` é o conteúdo exato aplicado pelo 
 - Cognito: leitura de configurações de pools na conta/região, com ID variável. API Gateway: leitura de `/apis`, `/apis/*` e `/tags/*` na região. Esses escopos incluem configurações de outros pools/APIs da região; estreitar para IDs concretos após criação quando possível.
 - `logs:DescribeLogGroups` exige Resource `*`; limitado a `us-east-1`. Não concede leitura do conteúdo dos logs.
 
-A política é de leitura da **aplicação**, mas escreve no estado e no lock. Acesso ao estado é sensível e exige proteção dos workflows. Políticas já anexadas à role podem ampliar essas permissões: revisar todas antes de anexar esta. Esta proposta não remove permissões existentes e não é uma permissions boundary. A política de escrita para deploy será uma etapa separada e não está incluída.
+A política é de leitura da **aplicação**, mas escreve no estado e no lock. Acesso ao estado é sensível e exige proteção dos workflows. Políticas já anexadas à role podem ampliar essas permissões: revisar todas antes de anexar esta. Esta proposta não remove permissões existentes e não é uma permissions boundary. Após autorização explícita, a política de escrita `deploy-policy.json` também foi anexada. O job plan agora usa uma session policy STS para limitar essa sessão a leitura da aplicação e acesso ao estado, mesmo compartilhando a role de deploy.
 
 Fontes: [backend S3 do Terraform](https://developer.hashicorp.com/terraform/language/backend/s3), [TLS no S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryptionInTransit.html), [permissões CloudWatch Logs](https://docs.aws.amazon.com/service-authorization/latest/reference/list_logs.html), [subjects OIDC GitHub](https://docs.github.com/en/actions/reference/security/oidc).
 
@@ -133,3 +133,11 @@ Preços consultados em 28/11/2026, S3 Standard us-east-1: US$ 0,023/GB-mês, US$
 É uma estimativa apenas deste bootstrap, não um limite de gasto nem uma estimativa da conta inteira. Versões antigas acumulam armazenamento; não configuramos expiração automática para preservar recuperação do estado. Aplicação ainda sem deploy.
 
 Fontes: [S3 pricing](https://aws.amazon.com/s3/pricing/), [catálogo público S3 us-east-1](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-1/index.json), [IAM FAQs](https://aws.amazon.com/iam/faqs/).
+
+## Ajustes constatados na integração AWS
+
+- O provider exige `cognito-idp:GetUserPoolMfaConfig` ao ler o pool; incluído na política de plan.
+- A conta exige manter ao menos 10 execuções Lambda não reservadas e recusou a reserva de 5 por função. A aplicação usa concorrência compartilhada, com limites explícitos na API e DynamoDB. Não foi solicitada ampliação de quota.
+- CreateStage com tags exigiu `apigateway:TagResource`, mas o validador IAM não reconheceu essa ação. Apenas o estágio usa provider sem default_tags; a API permanece marcada.
+- A ativação de logs exige as permissões de log delivery documentadas pela AWS, inclusive PutResourcePolicy com Resource `*`, limitadas a us-east-1. O destino continua sendo o log group do projeto.
+- Bootstrap criado via console ainda precisa de importação administrativa no seu estado próprio. Não executar apply do bootstrap antes dessa importação. O estado da aplicação está no S3 e é independente.

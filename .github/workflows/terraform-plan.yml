@@ -51,6 +51,9 @@ jobs:
           role-to-assume: arn:aws:iam::290592125481:role/beyond-green-github-deploy
           aws-region: us-east-1
           role-session-name: beyond-green-${{ github.run_id }}
+          # Session permissions intersect with the role: this job cannot deploy.
+          inline-session-policy: >-
+            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["iam:GetRole","iam:GetRolePolicy","iam:ListRolePolicies","iam:ListAttachedRolePolicies","iam:ListInstanceProfilesForRole","lambda:Get*","lambda:List*","dynamodb:Describe*","dynamodb:ListTagsOfResource","dynamodb:GetItem","cognito-idp:Describe*","cognito-idp:Get*","cognito-idp:ListTagsForResource","apigateway:GET","logs:DescribeLogGroups","logs:ListTags*"],"Resource":"*"},{"Effect":"Allow","Action":["s3:ListBucket","s3:GetBucketLocation"],"Resource":"arn:aws:s3:::beyond-green-tfstate-290592125481-us-east-1"},{"Effect":"Allow","Action":["s3:GetObject","s3:PutObject"],"Resource":"arn:aws:s3:::beyond-green-tfstate-290592125481-us-east-1/beyond-green/demo.tfstate"},{"Effect":"Allow","Action":["s3:GetObject","s3:PutObject","s3:DeleteObject"],"Resource":"arn:aws:s3:::beyond-green-tfstate-290592125481-us-east-1/beyond-green/demo.tfstate.tflock"}]}
       - name: Check AWS identity
         run: |
           test "$(aws sts get-caller-identity --query Account --output text)" = 290592125481

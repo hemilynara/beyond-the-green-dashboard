@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import unittest
 import yaml
@@ -36,3 +37,14 @@ class WorkflowTests(unittest.TestCase):
                             self.assertEqual(step['with']['role-to-assume'], 'arn:aws:iam::290592125481:role/beyond-green-github-deploy')
                             self.assertNotIn('aws-access-key-id', step['with'])
             self.assertNotIn('terraform destroy', path.read_text())
+
+    def test_plan_session_cannot_deploy_with_shared_role(self):
+        w = self.workflow('terraform-plan.yml')
+        step = next(s for s in w['jobs']['plan']['steps'] if 'configure-aws-credentials' in s.get('uses', ''))
+        policy = json.loads(step['with']['inline-session-policy'])
+        self.assertLessEqual(len(json.dumps(policy, separators=(',', ':'))), 2048)
+        for statement in policy['Statement']:
+            for action in statement['Action']:
+                self.assertTrue(action.split(':')[1].startswith(('Get', 'List', 'Describe')) or action in ['apigateway:GET', 's3:PutObject', 's3:DeleteObject'])
+        writes = [s for s in policy['Statement'] if 's3:PutObject' in s['Action'] or 's3:DeleteObject' in s['Action']]
+        self.assertTrue(all('/beyond-green/demo.tfstate' in s['Resource'] for s in writes))

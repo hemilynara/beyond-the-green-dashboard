@@ -34,9 +34,9 @@ def main():
     deny_cid = str(uuid.uuid4())
 
     def check(ok, name):
+        print(json.dumps({'check': name, 'result': 'PASS' if ok else 'FAIL'}))
         if not ok:
             raise RuntimeError(name)
-        print(json.dumps({'check': name, 'result': 'PASS'}))
 
     def request(method, path, token=None, body=None, cid=None):
         headers = {'Content-Type': 'application/json', 'X-Correlation-Id': cid or str(uuid.uuid4())}
@@ -113,7 +113,9 @@ def main():
         check(found == {'customers_allow', 'reports_allow', 'reports_deny'}, 'allow_deny_and_cross_service_correlation')
     except Exception as error:
         # Do not print exception messages: SDK/HTTP context may contain credentials.
-        print(json.dumps({'result': 'FAIL', 'error_type': type(error).__name__}))
+        code = getattr(error, 'response', {}).get('Error', {}).get('Code', '')
+        safe_code = code if re.fullmatch(r'[A-Za-z0-9_.-]{0,80}', code) else ''
+        print(json.dumps({'result': 'FAIL', 'error_type': type(error).__name__, 'aws_error_code': safe_code}))
         raise SystemExit(1) from None
     finally:
         cleanup_failed = False
