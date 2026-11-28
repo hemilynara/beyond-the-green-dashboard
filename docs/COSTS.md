@@ -32,3 +32,7 @@ Subtotal ilustrativo ~US$ 0,11, antes de impostos, transferência, armazenamento
 A aplicação ociosa não reserva capacidade de computação faturável. Continuam existindo pequenos custos de armazenamento e operações. Não foi criado alerta financeiro automático nem mecanismo de desligamento por gasto. Revise Billing após o atraso normal de contabilização. A exclusão futura da aplicação deve ser autorizada; preservar o bucket de estado até concluir a remoção e guardar o histórico necessário.
 
 Fontes oficiais: [API Gateway](https://aws.amazon.com/api-gateway/pricing/), [Lambda](https://aws.amazon.com/lambda/pricing/), [DynamoDB](https://aws.amazon.com/dynamodb/pricing/), [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/), [Cognito](https://aws.amazon.com/cognito/pricing/), [S3](https://aws.amazon.com/s3/pricing/).
+
+## Etapa Datadog
+
+A integração direta nas duas Lambdas acrescenta o segredo existente no Secrets Manager (~US$ 0,40/mês mais leituras, antes de créditos/impostos) e a duração/memória consumidas pela extensão. A memória configurada continua 128 MB, sem provisioned concurrency. Não cria Forwarder, NAT ou outra função. A estimativa anterior descreve o MVP sem essa extensão; o overhead real deve ser medido. O custo Datadog é separado e administrado pelo proprietário. API Key não é lida pelo Terraform nem armazenada no state. Detalhes e reversão em `DATADOG.md`.
