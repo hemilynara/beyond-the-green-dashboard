@@ -30,7 +30,7 @@ flowchart LR
   R --> CW
 ```
 
-Conta fixa `290592125481`, região fixa `us-east-1`. Sem VPC, NAT, S3 de exportações, filas, interface web ou Datadog. DynamoDB sob demanda, 40 registros fictícios (20 por tenant), duas Lambdas ARM64 com 128 MB e concorrência reservada de 5 cada. Logs retidos por 7 dias; API limitada a 1 req/s com burst 5; DynamoDB limitado a 10 unidades de leitura e 5 de escrita sob demanda. Esses limites reduzem exposição a custo, mas não são teto financeiro; existem cobranças por uso e a reserva de concorrência depende da quota disponível na conta.
+Conta fixa `290592125481`, região fixa `us-east-1`. Sem VPC, NAT, S3 de exportações, filas, interface web ou Datadog. DynamoDB sob demanda, 40 registros fictícios (20 por tenant), duas Lambdas ARM64 com 128 MB e concorrência compartilhada da conta (sem reserva por função, devido à quota da conta). Logs retidos por 7 dias; API limitada a 1 req/s com burst 5; DynamoDB limitado a 10 unidades de leitura e 5 de escrita sob demanda. Esses limites reduzem exposição a custo, mas não são teto financeiro; existem cobranças por uso e a concorrência depende da quota compartilhada disponível na conta.
 
 ## Contrato e autorização
 

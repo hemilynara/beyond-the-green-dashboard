@@ -117,7 +117,8 @@
         "cognito-idp:DescribeUserPool",
         "cognito-idp:DescribeUserPoolClient",
         "cognito-idp:GetGroup",
-        "cognito-idp:ListTagsForResource"
+        "cognito-idp:ListTagsForResource",
+        "cognito-idp:GetUserPoolMfaConfig"
       ],
       "Resource": [
         "arn:aws:cognito-idp:us-east-1:290592125481:userpool/*"

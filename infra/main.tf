@@ -25,6 +25,15 @@ provider "aws" {
   }
 }
 
+# API Gateway CreateStage currently checks a TagResource action that the IAM
+# validator does not recognize. The parent API keeps the project tags; create
+# only the stage without default tags instead of granting wildcard permissions.
+provider "aws" {
+  alias               = "stage"
+  region              = "us-east-1"
+  allowed_account_ids = ["290592125481"]
+}
+
 locals {
   name     = "beyond-green"
   services = toset(["customers", "reports"])
@@ -164,17 +173,19 @@ data "archive_file" "service" {
 }
 
 resource "aws_lambda_function" "service" {
-  for_each                       = local.services
-  function_name                  = "${local.name}-${each.key}"
-  role                           = aws_iam_role.lambda[each.key].arn
-  filename                       = data.archive_file.service[each.key].output_path
-  source_code_hash               = data.archive_file.service[each.key].output_base64sha256
-  handler                        = "${each.key}.handler"
-  runtime                        = "python3.12"
-  architectures                  = ["arm64"]
-  memory_size                    = 128
-  timeout                        = each.key == "reports" ? 15 : 5
-  reserved_concurrent_executions = 5
+  for_each         = local.services
+  function_name    = "${local.name}-${each.key}"
+  role             = aws_iam_role.lambda[each.key].arn
+  filename         = data.archive_file.service[each.key].output_path
+  source_code_hash = data.archive_file.service[each.key].output_base64sha256
+  handler          = "${each.key}.handler"
+  runtime          = "python3.12"
+  architectures    = ["arm64"]
+  memory_size      = 128
+  timeout          = each.key == "reports" ? 15 : 5
+  # This account must keep at least 10 executions unreserved.
+  # Use its shared quota; HTTP API and DynamoDB have explicit throughput limits.
+  reserved_concurrent_executions = -1
   environment {
     variables = each.key == "customers" ? { TABLE_NAME = aws_dynamodb_table.customers.name } : { CUSTOMERS_FUNCTION = "${local.name}-customers" }
   }
@@ -234,6 +245,7 @@ resource "aws_cloudwatch_log_group" "api" {
 }
 
 resource "aws_apigatewayv2_stage" "demo" {
+  provider    = aws.stage
   api_id      = aws_apigatewayv2_api.demo.id
   name        = "$default"
   auto_deploy = true

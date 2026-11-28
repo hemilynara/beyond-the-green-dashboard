@@ -1,4 +1,9 @@
 mock_provider "aws" {
+  alias           = "stage"
+  override_during = plan
+}
+
+mock_provider "aws" {
   override_during = plan
   mock_resource "aws_apigatewayv2_api" {
     defaults = { execution_arn = "arn:aws:execute-api:us-east-1:290592125481:demo123" }
