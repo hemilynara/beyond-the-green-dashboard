@@ -1,0 +1,10 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+backend.hcl
+.build/
+__pycache__/
+.venv/
+.env
+*.log

@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {"Federated": "arn:aws:iam::290592125481:oidc-provider/token.actions.githubusercontent.com"},
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": {
+      "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": [
+          "repo:hemilynara@109034626/beyond-the-green-dashboard@1475111332:environment:aws-plan",
+          "repo:hemilynara@109034626/beyond-the-green-dashboard@1475111332:environment:aws-deploy"
+        ]
+      }
+    }
+  }]
+}

@@ -1,0 +1,6 @@
+# Proposed bucket: create/import via bootstrap only after explicit approval.
+bucket       = "beyond-green-tfstate-290592125481-us-east-1"
+key          = "beyond-green/demo.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true
