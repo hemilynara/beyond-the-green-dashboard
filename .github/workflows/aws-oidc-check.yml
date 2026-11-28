@@ -1,0 +1,21 @@
+name: AWS OIDC check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  identity:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: aws-plan
+    steps:
+      - uses: aws-actions/configure-aws-credentials@b47578312673ae6fa5b5096b330d9fbac3d116df # v4.2.1
+        with:
+          role-to-assume: arn:aws:iam::290592125481:role/beyond-green-github-deploy
+          aws-region: us-east-1
+          allowed-account-ids: '290592125481'
+          role-session-name: beyond-green-${{ github.run_id }}
+      - name: Check AWS identity
+        run: |
+          test "$(aws sts get-caller-identity --query Account --output text)" = 290592125481
