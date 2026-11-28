@@ -181,15 +181,19 @@ resource "aws_lambda_function" "service" {
   handler          = "${each.key}.handler"
   runtime          = "python3.12"
   architectures    = ["arm64"]
+  layers           = var.datadog_enabled ? [local.datadog_extension_arn] : []
   memory_size      = 128
   timeout          = each.key == "reports" ? 15 : 5
   # This account must keep at least 10 executions unreserved.
   # Use its shared quota; HTTP API and DynamoDB have explicit throughput limits.
   reserved_concurrent_executions = -1
   environment {
-    variables = each.key == "customers" ? { TABLE_NAME = aws_dynamodb_table.customers.name } : { CUSTOMERS_FUNCTION = "${local.name}-customers" }
+    variables = merge(
+      each.key == "customers" ? { TABLE_NAME = aws_dynamodb_table.customers.name } : { CUSTOMERS_FUNCTION = "${local.name}-customers" },
+      var.datadog_enabled ? merge(local.datadog_environment, { DD_SERVICE = "${local.name}-${each.key}" }) : {}
+    )
   }
-  depends_on = [aws_iam_role_policy.logs]
+  depends_on = [aws_iam_role_policy.logs, aws_iam_role_policy.datadog_secret]
 }
 
 resource "aws_apigatewayv2_api" "demo" {
